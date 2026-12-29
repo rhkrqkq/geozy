@@ -25,7 +25,7 @@ export function AccountRow({ account }: { account: Account }) {
           <button type="button" onClick={() => setEditing(false)} className="px-3 py-2 text-sm text-muted">
             취소
           </button>
-          <button className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white">저장</button>
+          <button className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent">저장</button>
         </div>
       </form>
     );

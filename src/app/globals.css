@@ -8,6 +8,7 @@
   --text: #111827;
   --muted: #6b7280;
   --accent: #2563eb;
+  --on-accent: #ffffff; /* accent 배경 위 글자 */
   --up: #dc2626; /* 국내 관례: 상승 빨강 */
   --down: #2563eb;
   /* 자산 그룹 색 (dataviz 기본 팔레트 1~4번, 인접 쌍 색각이상 검증됨) */
@@ -26,6 +27,7 @@
     --text: #e5e7eb;
     --muted: #9ca3af;
     --accent: #60a5fa;
+    --on-accent: #0b0d12; /* 밝은 파랑 위 흰 글자는 대비 부족 */
     --up: #f87171;
     --down: #60a5fa;
     --group-cash: #3987e5;
@@ -43,6 +45,7 @@
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-up: var(--up);
   --color-down: var(--down);
   --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;

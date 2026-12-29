@@ -56,7 +56,7 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
             onClick={() => setRange(r.key)}
             aria-pressed={range === r.key}
             className={`flex-1 rounded-lg py-1.5 text-xs font-medium ${
-              range === r.key ? "bg-accent text-white" : "bg-bg text-muted"
+              range === r.key ? "bg-accent text-on-accent" : "bg-bg text-muted"
             }`}
           >
             {r.label}

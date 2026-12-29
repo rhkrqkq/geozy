@@ -43,7 +43,7 @@ async function Dashboard() {
             <li key={step.title} className="flex gap-3">
               <span
                 className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                  step.done ? "bg-accent text-white" : "bg-bg text-muted"
+                  step.done ? "bg-accent text-on-accent" : "bg-bg text-muted"
                 }`}
               >
                 {step.done ? "✓" : i + 1}
@@ -57,7 +57,7 @@ async function Dashboard() {
         </ol>
         <Link
           href={hasAccounts ? "/entry" : "/accounts"}
-          className="mt-5 block rounded-xl bg-accent py-3 text-center font-semibold text-white"
+          className="mt-5 block rounded-xl bg-accent py-3 text-center font-semibold text-on-accent"
         >
           {hasAccounts ? "오늘 잔액 입력하기" : "첫 계좌 추가하기"}
         </Link>

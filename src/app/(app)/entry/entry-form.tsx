@@ -205,7 +205,7 @@ export function EntryForm({ date, today, rows }: { date: string; today: string; 
         <button
           onClick={submit}
           disabled={pending}
-          className="w-full rounded-xl bg-accent py-3 font-semibold text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-accent py-3 font-semibold text-on-accent disabled:opacity-50"
         >
           {pending ? "저장 중…" : `${date.slice(5).replace("-", "월 ")}일 잔액 저장`}
         </button>
