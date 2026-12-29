@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { TrendChart } from "@/components/trend-chart";
+import { PortfolioChart } from "@/components/portfolio-chart";
+import { CHART_VIEW_COOKIE, parseChartView } from "@/lib/chart-view";
 import { ACCOUNT_TYPE_LABEL, formatKRW, formatSigned, groupColor, groupOf } from "@/lib/format";
 import { buildTrend, currentHoldings, sumByGroup } from "@/lib/portfolio";
 import { getAccounts, getAllBalances } from "@/lib/queries";
@@ -18,9 +20,10 @@ export default function DashboardPage() {
 async function Dashboard() {
   await connection();
   const userId = await getUserId();
-  const [accounts, balances] = await Promise.all([
+  const [accounts, balances, cookieStore] = await Promise.all([
     getAccounts(userId, { includeArchived: true }),
     getAllBalances(userId),
+    cookies(),
   ]);
 
   if (balances.length === 0) {
@@ -58,11 +61,15 @@ async function Dashboard() {
         )}
       </section>
 
-      <TrendChart points={trend} />
+      <PortfolioChart
+        initialView={parseChartView(cookieStore.get(CHART_VIEW_COOKIE)?.value)}
+        points={trend}
+        groups={groups}
+      />
 
       <section className="rounded-2xl bg-surface p-4">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="font-semibold">자산 구성</h2>
+          <h2 className="font-semibold">유형별 금액</h2>
           {debtTotal < 0 && (
             <p className="tabular text-xs text-muted">
               자산 {formatKRW(assetTotal)} · 부채 {formatKRW(-debtTotal)}

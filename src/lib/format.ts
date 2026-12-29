@@ -46,7 +46,8 @@ export function formatSigned(value: number): string {
 export function formatCompact(value: number): string {
   const abs = Math.abs(value);
   const sign = value < 0 ? "−" : "";
-  if (abs >= 1e8) return `${sign}${(abs / 1e8).toFixed(abs >= 1e9 ? 0 : 1).replace(/\.0$/, "")}억`;
+  // 10억 미만은 소수 둘째 자리까지: 1.35억과 1.4억이 같은 눈금으로 보이지 않게
+  if (abs >= 1e8) return `${sign}${(abs / 1e8).toFixed(abs >= 1e9 ? 1 : 2).replace(/\.?0+$/, "")}억`;
   if (abs >= 1e4) return `${sign}${krw.format(Math.round(abs / 1e4))}만`;
   return `${sign}${krw.format(abs)}`;
 }

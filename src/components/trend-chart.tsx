@@ -37,16 +37,17 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
   const rate = data.length > 1 && data[0].total !== 0 ? (change / data[0].total) * 100 : 0;
 
   return (
-    <section className="rounded-2xl bg-surface p-4">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-semibold">총자산 추이</h2>
+    <div>
+      <p
+        className={`tabular mb-3 min-h-5 text-sm ${change > 0 ? "text-up" : change < 0 ? "text-down" : "text-muted"}`}
+      >
         {data.length > 1 && (
-          <p className={`tabular text-sm ${change > 0 ? "text-up" : change < 0 ? "text-down" : "text-muted"}`}>
+          <>
             기간 {formatSigned(change)} ({rate > 0 ? "+" : ""}
             {rate.toFixed(1)}%)
-          </p>
+          </>
         )}
-      </div>
+      </p>
 
       <div className="mb-3 flex gap-1" role="group" aria-label="기간">
         {RANGES.map((r) => (
@@ -112,6 +113,6 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
           </ResponsiveContainer>
         </div>
       )}
-    </section>
+    </div>
   );
 }
