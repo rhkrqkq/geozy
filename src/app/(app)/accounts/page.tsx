@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { AccountFields } from "@/components/account-form";
 import { getAccounts } from "@/lib/queries";
+import { getUserId } from "@/lib/session";
 import { AccountRow } from "./account-row";
 import { createAccount } from "./actions";
 
@@ -25,7 +26,7 @@ export default function AccountsPage() {
 
 async function AccountList() {
   await connection();
-  const list = await getAccounts({ includeArchived: true });
+  const list = await getAccounts(await getUserId(), { includeArchived: true });
   if (list.length === 0) {
     return <p className="py-8 text-center text-sm text-muted">먼저 잔액을 기록할 계좌를 추가하세요.</p>;
   }

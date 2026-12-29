@@ -6,6 +6,7 @@ import { ACCOUNT_TYPES } from "@/db/schema";
 import { ACCOUNT_TYPE_LABEL, formatKRW, formatSigned } from "@/lib/format";
 import { buildTrend, currentHoldings, sumByType } from "@/lib/portfolio";
 import { getAccounts, getAllBalances } from "@/lib/queries";
+import { getUserId } from "@/lib/session";
 
 export default function DashboardPage() {
   return (
@@ -17,9 +18,10 @@ export default function DashboardPage() {
 
 async function Dashboard() {
   await connection();
+  const userId = await getUserId();
   const [accounts, balances] = await Promise.all([
-    getAccounts({ includeArchived: true }),
-    getAllBalances(),
+    getAccounts(userId, { includeArchived: true }),
+    getAllBalances(userId),
   ]);
 
   if (balances.length === 0) {

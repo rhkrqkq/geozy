@@ -1,10 +1,10 @@
 "use server";
 
-import { eq, max } from "drizzle-orm";
+import { and, eq, max } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
 import { ACCOUNT_TYPES, accounts, type AccountType } from "@/db/schema";
-import { requireAuth } from "@/lib/session";
+import { getUserId } from "@/lib/session";
 
 function parse(formData: FormData): { name: string; type: AccountType } {
   const name = String(formData.get("name") ?? "").trim();
@@ -14,27 +14,33 @@ function parse(formData: FormData): { name: string; type: AccountType } {
   return { name, type };
 }
 
+// 본인 계좌만 수정되도록 항상 userId 조건을 함께 건다
+const own = (userId: number, id: number) => and(eq(accounts.id, id), eq(accounts.userId, userId));
+
 export async function createAccount(formData: FormData) {
-  await requireAuth();
-  const [{ last }] = await db.select({ last: max(accounts.sortOrder) }).from(accounts);
-  await db.insert(accounts).values({ ...parse(formData), sortOrder: (last ?? 0) + 1 });
+  const userId = await getUserId();
+  const [{ last }] = await db
+    .select({ last: max(accounts.sortOrder) })
+    .from(accounts)
+    .where(eq(accounts.userId, userId));
+  await db.insert(accounts).values({ ...parse(formData), userId, sortOrder: (last ?? 0) + 1 });
   refresh();
 }
 
 export async function updateAccount(id: number, formData: FormData) {
-  await requireAuth();
-  await db.update(accounts).set(parse(formData)).where(eq(accounts.id, id));
+  const userId = await getUserId();
+  await db.update(accounts).set(parse(formData)).where(own(userId, id));
   refresh();
 }
 
 export async function setArchived(id: number, archived: boolean) {
-  await requireAuth();
-  await db.update(accounts).set({ archived }).where(eq(accounts.id, id));
+  const userId = await getUserId();
+  await db.update(accounts).set({ archived }).where(own(userId, id));
   refresh();
 }
 
 export async function deleteAccount(id: number) {
-  await requireAuth();
-  await db.delete(accounts).where(eq(accounts.id, id));
+  const userId = await getUserId();
+  await db.delete(accounts).where(own(userId, id));
   refresh();
 }

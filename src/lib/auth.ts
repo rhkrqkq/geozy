@@ -25,21 +25,17 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-export async function createSessionToken(): Promise<string> {
-  const expiresAt = String(Date.now() + SESSION_MAX_AGE * 1000);
-  return `${expiresAt}.${await hmac(expiresAt)}`;
+// 토큰 형식: <userId>.<만료시각>.<서명>
+export async function createSessionToken(userId: number): Promise<string> {
+  const payload = `${userId}.${Date.now() + SESSION_MAX_AGE * 1000}`;
+  return `${payload}.${await hmac(payload)}`;
 }
 
-export async function verifySessionToken(token: string | undefined): Promise<boolean> {
-  if (!token) return false;
-  const [expiresAt, sig] = token.split(".");
-  if (!expiresAt || !sig || Number(expiresAt) < Date.now()) return false;
-  return safeEqual(sig, await hmac(expiresAt));
-}
-
-export async function checkPassword(input: string): Promise<boolean> {
-  const password = process.env.APP_PASSWORD;
-  if (!password) throw new Error("APP_PASSWORD 환경변수가 없습니다.");
-  // 길이 차이로 인한 정보 노출을 막기 위해 해시끼리 비교
-  return safeEqual(await hmac(`pw:${input}`), await hmac(`pw:${password}`));
+// 유효하면 userId, 아니면 null
+export async function verifySessionToken(token: string | undefined): Promise<number | null> {
+  if (!token) return null;
+  const [userId, expiresAt, sig] = token.split(".");
+  if (!userId || !expiresAt || !sig || Number(expiresAt) < Date.now()) return null;
+  if (!safeEqual(sig, await hmac(`${userId}.${expiresAt}`))) return null;
+  return Number(userId);
 }
