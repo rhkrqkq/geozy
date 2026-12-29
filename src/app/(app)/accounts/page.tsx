@@ -4,13 +4,14 @@ import { getAccounts } from "@/lib/queries";
 import { getUserId } from "@/lib/session";
 import { AccountRow } from "./account-row";
 import { NewAccountForm } from "./new-account-form";
+import { PageSkeleton } from "@/components/skeleton";
 
 export default function AccountsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">계좌</h1>
       <NewAccountForm />
-      <Suspense fallback={<p className="text-sm text-muted">불러오는 중…</p>}>
+      <Suspense fallback={<PageSkeleton blocks={["h-6 w-24", "h-64"]} />}>
         <AccountList />
       </Suspense>
     </div>

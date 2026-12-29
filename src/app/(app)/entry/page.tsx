@@ -5,12 +5,13 @@ import { getAccounts, getAllBalances, getRecordedDates } from "@/lib/queries";
 import { today } from "@/lib/format";
 import { getUserId } from "@/lib/session";
 import { EntryForm, type EntryRow } from "./entry-form";
+import { PageSkeleton } from "@/components/skeleton";
 
 export default function EntryPage({ searchParams }: PageProps<"/entry">) {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">잔액 입력</h1>
-      <Suspense fallback={<p className="text-sm text-muted">불러오는 중…</p>}>
+      <Suspense fallback={<PageSkeleton blocks={["h-12", "h-40", "h-24", "h-40"]} />}>
         <Entry searchParams={searchParams} />
       </Suspense>
     </div>

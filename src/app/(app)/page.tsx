@@ -8,10 +8,11 @@ import { ACCOUNT_TYPE_LABEL, formatKRW, formatSigned, groupColor, groupOf, today
 import { buildTrend, currentHoldings, sumByGroup } from "@/lib/portfolio";
 import { getAccounts, getAllBalances } from "@/lib/queries";
 import { getUserId } from "@/lib/session";
+import { PageSkeleton } from "@/components/skeleton";
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">불러오는 중…</p>}>
+    <Suspense fallback={<PageSkeleton blocks={["h-20", "h-80", "h-48", "h-64"]} />}>
       <Dashboard />
     </Suspense>
   );
