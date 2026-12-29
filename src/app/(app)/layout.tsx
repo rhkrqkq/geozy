@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Nav } from "@/components/nav";
 import { getUsername } from "@/lib/queries";
@@ -8,7 +9,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24 sm:pb-10">
       <header className="flex items-center justify-between py-4">
-        <span className="text-lg font-bold">geozy</span>
+        <Link href="/" aria-label="geozy 대시보드로 이동" className="text-lg font-bold">
+          geozy
+        </Link>
         <div className="flex items-center gap-3">
           <div className="hidden sm:block">
             <Nav />
