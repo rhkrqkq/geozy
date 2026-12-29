@@ -32,12 +32,17 @@ turso db shell geozy < dump.sql
    |---|---|
    | `DATABASE_URL` | `libsql://geozy-....turso.io` |
    | `DATABASE_AUTH_TOKEN` | Turso 토큰 |
-   | `APP_PASSWORD` | 로그인 비밀번호 (로컬과 다르게, 길게) |
    | `AUTH_SECRET` | `openssl rand -hex 32` 결과 (로컬과 다르게) |
+   | `SIGNUP_CODE` | (선택) 회원가입 초대 코드. 비우면 누구나 가입 가능 |
 
    > Preview 배포에도 같은 DB를 쓰면 develop 테스트 데이터가 실제 기록에 섞이므로, Preview에는 환경변수를 넣지 않거나 별도 Turso DB를 쓴다.
 
 4. `develop` → `main` PR 머지 → 자동 배포
+
+## 비밀번호를 잊었을 때
+```bash
+DATABASE_URL=libsql://... DATABASE_AUTH_TOKEN=... node scripts/set-password.mjs <아이디> <새 비밀번호>
+```
 
 ## 4. 휴대폰 홈 화면에 추가
 - iPhone Safari: 공유 → **홈 화면에 추가**
