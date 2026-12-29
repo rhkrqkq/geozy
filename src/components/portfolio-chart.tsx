@@ -7,7 +7,7 @@ import { CompositionDonut } from "./composition-donut";
 import { TrendChart } from "./trend-chart";
 
 const VIEWS = [
-  { key: "line", label: "선", title: "총자산 추이", icon: "M3 17l5-5 4 3 8-8" },
+  { key: "line", label: "선", title: "자산 추이", icon: "M3 17l5-5 4 3 8-8" },
   { key: "pie", label: "원형", title: "자산 구성", icon: "M12 3a9 9 0 1 0 9 9h-9Z M15 3.5A9 9 0 0 1 20.5 9H15Z" },
 ] as const;
 
