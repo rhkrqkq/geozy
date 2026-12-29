@@ -9,10 +9,12 @@
   --accent: #2563eb;
   --up: #dc2626; /* 국내 관례: 상승 빨강 */
   --down: #2563eb;
-  --type-cash: #2a78d6;
-  --type-savings: #eb6834;
-  --type-invest: #1baf7a;
-  --type-other: #eda100;
+  /* 자산 그룹 색 (dataviz 기본 팔레트 1~4번, 인접 쌍 색각이상 검증됨) */
+  --group-cash: #2a78d6;
+  --group-savings: #eb6834;
+  --group-invest: #1baf7a;
+  --group-other: #eda100;
+  --group-debt: #9ca3af;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,10 +27,11 @@
     --accent: #60a5fa;
     --up: #f87171;
     --down: #60a5fa;
-    --type-cash: #3987e5;
-    --type-savings: #d95926;
-    --type-invest: #199e70;
-    --type-other: #c98500;
+    --group-cash: #3987e5;
+    --group-savings: #d95926;
+    --group-invest: #199e70;
+    --group-other: #c98500;
+    --group-debt: #6b7280;
   }
 }
 

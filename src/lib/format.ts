@@ -2,10 +2,35 @@ import type { AccountType } from "@/db/schema";
 
 export const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
   cash: "입출금",
+  parking: "파킹통장·CMA",
   savings: "예·적금",
-  invest: "증권·투자",
-  other: "기타",
+  invest: "주식·ETF",
+  fund: "펀드",
+  crypto: "가상자산",
+  deposit: "전월세 보증금",
+  other: "기타 자산",
+  loan: "대출",
 };
+
+// 차트 색은 그룹 단위(4색 + 부채). 유형마다 색을 주면 구분이 안 될 만큼 많아짐
+export const ASSET_GROUPS = [
+  { key: "cash", label: "현금성", types: ["cash", "parking"] },
+  { key: "savings", label: "예·적금", types: ["savings"] },
+  { key: "invest", label: "투자", types: ["invest", "fund", "crypto"] },
+  { key: "other", label: "기타", types: ["deposit", "other"] },
+  { key: "debt", label: "부채", types: ["loan"] },
+] as const satisfies readonly { key: string; label: string; types: readonly AccountType[] }[];
+
+export type AssetGroup = (typeof ASSET_GROUPS)[number]["key"];
+
+export function groupOf(type: AccountType): AssetGroup {
+  return ASSET_GROUPS.find((g) => (g.types as readonly AccountType[]).includes(type))!.key;
+}
+
+export const groupColor = (group: AssetGroup) => `var(--group-${group})`;
+
+// 부채 유형은 양수로 입력받고 음수로 저장
+export const isDebt = (type: AccountType) => type === "loan";
 
 const krw = new Intl.NumberFormat("ko-KR");
 

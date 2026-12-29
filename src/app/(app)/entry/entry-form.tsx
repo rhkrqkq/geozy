@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ACCOUNT_TYPE_LABEL, formatKRW, formatSigned } from "@/lib/format";
+import { ACCOUNT_TYPE_LABEL, formatKRW, formatSigned, isDebt } from "@/lib/format";
 import type { AccountType } from "@/db/schema";
 import { saveBalances } from "./actions";
 
@@ -20,15 +20,25 @@ const toNumber = (s: string) => {
   return digits === "" || digits === "-" ? null : Number(digits);
 };
 
+// 부채는 양수로 보여주고 입력받되 음수로 저장
+const signOf = (type: AccountType) => (isDebt(type) ? -1 : 1);
+const toDisplay = (type: AccountType, n: number | null) => (n === null ? null : n * signOf(type));
+const toStored = (type: AccountType, text: string) => {
+  const n = toNumber(text);
+  return n === null ? null : isDebt(type) ? -Math.abs(n) : n;
+};
+
 export function EntryForm({ date, rows }: { date: string; rows: EntryRow[] }) {
   const router = useRouter();
   const [values, setValues] = useState(() =>
-    Object.fromEntries(rows.map((r) => [r.id, toText(r.current ?? r.previous?.amount ?? null)])),
+    Object.fromEntries(
+      rows.map((r) => [r.id, toText(toDisplay(r.type, r.current ?? r.previous?.amount ?? null))]),
+    ),
   );
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
 
-  const total = rows.reduce((sum, r) => sum + (toNumber(values[r.id]) ?? 0), 0);
+  const total = rows.reduce((sum, r) => sum + (toStored(r.type, values[r.id]) ?? 0), 0);
 
   function submit() {
     setMessage(null);
@@ -36,7 +46,7 @@ export function EntryForm({ date, rows }: { date: string; rows: EntryRow[] }) {
       try {
         await saveBalances(
           date,
-          rows.map((r) => ({ accountId: r.id, amount: toNumber(values[r.id]) })),
+          rows.map((r) => ({ accountId: r.id, amount: toStored(r.type, values[r.id]) })),
         );
         setMessage("저장했어요.");
       } catch (e) {
@@ -56,7 +66,7 @@ export function EntryForm({ date, rows }: { date: string; rows: EntryRow[] }) {
 
       <div className="divide-y divide-border rounded-2xl bg-surface px-4">
         {rows.map((r) => {
-          const value = toNumber(values[r.id]);
+          const value = toStored(r.type, values[r.id]);
           const diff = value !== null && r.previous ? value - r.previous.amount : null;
           return (
             <label key={r.id} className="flex items-center gap-3 py-3">
@@ -64,6 +74,7 @@ export function EntryForm({ date, rows }: { date: string; rows: EntryRow[] }) {
                 <p className="truncate font-medium">{r.name}</p>
                 <p className="truncate text-xs text-muted">
                   {ACCOUNT_TYPE_LABEL[r.type]}
+                  {isDebt(r.type) && " · 남은 금액"}
                   {r.current === null && r.previous && ` · ${r.previous.date.slice(5)} 값 불러옴`}
                   {diff !== null && diff !== 0 && (
                     <span className={diff > 0 ? "text-up" : "text-down"}> · {formatSigned(diff)}</span>
