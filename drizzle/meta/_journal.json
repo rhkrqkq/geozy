@@ -8,6 +8,13 @@
       "when": 1798542771585,
       "tag": "0000_whole_millenium_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798545576116,
+      "tag": "0001_useful_prowler",
+      "breakpoints": true
     }
   ]
 }

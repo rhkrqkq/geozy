@@ -4,8 +4,18 @@ import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core
 export const ACCOUNT_TYPES = ["cash", "savings", "invest", "other"] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
+export const users = sqliteTable("users", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  username: text("username").notNull().unique(), // 소문자로 저장
+  passwordHash: text("password_hash").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
 export const accounts = sqliteTable("accounts", {
   id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   type: text("type", { enum: ACCOUNT_TYPES }).notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -27,5 +37,6 @@ export const balances = sqliteTable(
   (t) => [uniqueIndex("balances_account_date").on(t.accountId, t.date)],
 );
 
+export type User = typeof users.$inferSelect;
 export type Account = typeof accounts.$inferSelect;
 export type Balance = typeof balances.$inferSelect;
