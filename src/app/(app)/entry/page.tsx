@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getAccounts, getAllBalances, getRecordedDates } from "@/lib/queries";
 import { today } from "@/lib/format";
+import { getUserId } from "@/lib/session";
 import { EntryForm, type EntryRow } from "./entry-form";
 
 export default function EntryPage({ searchParams }: PageProps<"/entry">) {
@@ -21,10 +22,11 @@ async function Entry({ searchParams }: Pick<PageProps<"/entry">, "searchParams">
   const param = (await searchParams).date;
   const date = typeof param === "string" && /^\d{4}-\d{2}-\d{2}$/.test(param) ? param : today();
 
+  const userId = await getUserId();
   const [accounts, balances, dates] = await Promise.all([
-    getAccounts({ includeArchived: true }),
-    getAllBalances(),
-    getRecordedDates(),
+    getAccounts(userId, { includeArchived: true }),
+    getAllBalances(userId),
+    getRecordedDates(userId),
   ]);
 
   const rows: EntryRow[] = accounts

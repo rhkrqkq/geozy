@@ -1,4 +1,7 @@
+import { Suspense } from "react";
 import { Nav } from "@/components/nav";
+import { getUsername } from "@/lib/queries";
+import { getUserId } from "@/lib/session";
 import { logout } from "../login/actions";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -6,10 +9,13 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <div className="mx-auto max-w-3xl px-4 pb-24 sm:pb-10">
       <header className="flex items-center justify-between py-4">
         <span className="text-lg font-bold">geozy</span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <div className="hidden sm:block">
             <Nav />
           </div>
+          <Suspense>
+            <Username />
+          </Suspense>
           <form action={logout}>
             <button className="text-sm text-muted">로그아웃</button>
           </form>
@@ -21,4 +27,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </div>
     </div>
   );
+}
+
+async function Username() {
+  const username = await getUsername(await getUserId());
+  return <span className="text-sm font-medium">{username}</span>;
 }
