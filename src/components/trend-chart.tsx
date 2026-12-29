@@ -52,7 +52,8 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
 
   const ticks = useMemo(() => (data.length ? niceTicks(data) : [0, 1]), [data]);
   const change = data.length > 1 ? data.at(-1)!.total - data[0].total : 0;
-  const rate = data.length > 1 && data[0].total !== 0 ? (change / data[0].total) * 100 : 0;
+  // 시작값이 음수(부채가 더 큼)여도 증감 방향과 부호가 같도록 절댓값으로 나눔
+  const rate = data.length > 1 && data[0].total !== 0 ? (change / Math.abs(data[0].total)) * 100 : 0;
 
   return (
     <div>
