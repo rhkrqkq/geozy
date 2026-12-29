@@ -4,6 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "geozy",
   description: "개인 자산 포트폴리오",
+  appleWebApp: { capable: true, title: "geozy", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
