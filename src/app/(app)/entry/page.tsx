@@ -20,7 +20,8 @@ export default function EntryPage({ searchParams }: PageProps<"/entry">) {
 async function Entry({ searchParams }: Pick<PageProps<"/entry">, "searchParams">) {
   await connection();
   const param = (await searchParams).date;
-  const date = typeof param === "string" && /^\d{4}-\d{2}-\d{2}$/.test(param) ? param : today();
+  const todayDate = today();
+  const date = typeof param === "string" && /^\d{4}-\d{2}-\d{2}$/.test(param) ? param : todayDate;
 
   const userId = await getUserId();
   const [accounts, balances, dates] = await Promise.all([
@@ -60,16 +61,16 @@ async function Entry({ searchParams }: Pick<PageProps<"/entry">, "searchParams">
   return (
     <>
       {/* key: 날짜가 바뀌면 입력값 초기화 */}
-      <EntryForm key={date} date={date} rows={rows} />
+      <EntryForm key={date} date={date} today={todayDate} rows={rows} />
       {dates.length > 0 && (
         <section>
           <h2 className="mb-2 text-sm font-semibold text-muted">최근 기록한 날짜</h2>
-          <div className="flex flex-wrap gap-2">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {dates.map((d) => (
               <Link
                 key={d}
                 href={`/entry?date=${d}`}
-                className={`tabular rounded-full px-3 py-1 text-sm ${
+                className={`tabular shrink-0 rounded-full px-3 py-1.5 text-sm ${
                   d === date ? "bg-accent text-white" : "bg-surface text-muted"
                 }`}
               >

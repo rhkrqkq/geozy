@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light dark; /* 날짜 선택기 등 기본 컨트롤도 테마를 따르게 */
   --bg: #f6f7f9;
   --surface: #ffffff;
   --border: #e5e7eb;
