@@ -9,6 +9,10 @@
   --accent: #2563eb;
   --up: #dc2626; /* 국내 관례: 상승 빨강 */
   --down: #2563eb;
+  --type-cash: #2a78d6;
+  --type-savings: #eb6834;
+  --type-invest: #1baf7a;
+  --type-other: #eda100;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +25,10 @@
     --accent: #60a5fa;
     --up: #f87171;
     --down: #60a5fa;
+    --type-cash: #3987e5;
+    --type-savings: #d95926;
+    --type-invest: #199e70;
+    --type-other: #c98500;
   }
 }
 
