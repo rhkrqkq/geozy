@@ -2,12 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { GoalCard } from "@/components/goal-card";
 import { InvestmentSummary } from "@/components/investment-summary";
 import { PortfolioChart } from "@/components/portfolio-chart";
 import { CHART_VIEW_COOKIE, parseChartView } from "@/lib/chart-view";
 import { ACCOUNT_TYPE_LABEL, formatKRW, formatRate, formatSigned, groupColor, groupOf, today } from "@/lib/format";
 import { buildTrend, currentHoldings, sumByGroup } from "@/lib/portfolio";
-import { getAccounts, getAllBalances } from "@/lib/queries";
+import { forecastGoal } from "@/lib/goal";
+import { getAccounts, getAllBalances, getGoal } from "@/lib/queries";
 import { getUserId } from "@/lib/session";
 import { PageSkeleton } from "@/components/skeleton";
 
@@ -22,9 +24,10 @@ export default function DashboardPage() {
 async function Dashboard() {
   await connection();
   const userId = await getUserId();
-  const [accounts, balances, cookieStore] = await Promise.all([
+  const [accounts, balances, goal, cookieStore] = await Promise.all([
     getAccounts(userId, { includeArchived: true }),
     getAllBalances(userId),
+    getGoal(userId),
     cookies(),
   ]);
 
@@ -105,6 +108,8 @@ async function Dashboard() {
           </p>
         )}
       </section>
+
+      <GoalCard goal={goal} current={latest.total} forecast={goal ? forecastGoal(trend, goal) : null} />
 
       <PortfolioChart
         initialView={parseChartView(cookieStore.get(CHART_VIEW_COOKIE)?.value)}

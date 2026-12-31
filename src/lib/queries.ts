@@ -8,6 +8,11 @@ export async function getUsername(userId: number): Promise<string | null> {
   return user?.username ?? null;
 }
 
+export async function getGoal(userId: number): Promise<number | null> {
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { goalAmount: true } });
+  return user?.goalAmount ?? null;
+}
+
 export function getAccounts(userId: number, { includeArchived = false } = {}) {
   return db.query.accounts.findMany({
     where: and(eq(accounts.userId, userId), includeArchived ? undefined : eq(accounts.archived, false)),
