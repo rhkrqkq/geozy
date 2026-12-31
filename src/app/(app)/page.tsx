@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { InvestmentSummary } from "@/components/investment-summary";
 import { PortfolioChart } from "@/components/portfolio-chart";
 import { CHART_VIEW_COOKIE, parseChartView } from "@/lib/chart-view";
-import { ACCOUNT_TYPE_LABEL, formatKRW, formatSigned, groupColor, groupOf, today } from "@/lib/format";
+import { ACCOUNT_TYPE_LABEL, formatKRW, formatRate, formatSigned, groupColor, groupOf, today } from "@/lib/format";
 import { buildTrend, currentHoldings, sumByGroup } from "@/lib/portfolio";
 import { getAccounts, getAllBalances } from "@/lib/queries";
 import { getUserId } from "@/lib/session";
@@ -156,6 +157,8 @@ async function Dashboard() {
         </ul>
       </section>
 
+      <InvestmentSummary holdings={holdings} />
+
       <section className="rounded-2xl bg-surface p-4">
         <div className="mb-1 flex items-baseline justify-between">
           <h2 className="font-semibold">계좌별 잔액</h2>
@@ -176,7 +179,14 @@ async function Dashboard() {
                     {h.date !== latest.date && ` · ${h.date} 기록`}
                   </p>
                 </div>
-                <span className="tabular text-sm font-medium">{formatKRW(h.amount)}</span>
+                <div className="text-right">
+                  <p className="tabular text-sm font-medium">{formatKRW(h.amount)}</p>
+                  {h.principal ? (
+                    <p className={`tabular text-xs ${h.amount >= h.principal ? "text-up" : "text-down"}`}>
+                      {formatRate((h.amount - h.principal) / h.principal)}
+                    </p>
+                  ) : null}
+                </div>
               </li>
             ))}
         </ul>
