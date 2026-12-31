@@ -44,6 +44,8 @@ export const balances = sqliteTable(
       .references(() => accounts.id, { onDelete: "cascade" }),
     date: text("date").notNull(), // YYYY-MM-DD
     amount: integer("amount").notNull(),
+    // 투자 계좌의 누적 투자 원금. 수익률 계산용이며 입력하지 않으면 null
+    principal: integer("principal"),
   },
   (t) => [uniqueIndex("balances_account_date").on(t.accountId, t.date)],
 );

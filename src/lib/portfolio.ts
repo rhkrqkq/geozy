@@ -23,19 +23,37 @@ export function buildTrend(balances: Balance[]): TrendPoint[] {
   return points;
 }
 
-export type Holding = Account & { amount: number; date: string };
+// principal: 투자 계좌의 가장 최근 원금 (기록한 적 없으면 null)
+export type Holding = Account & { amount: number; date: string; principal: number | null };
 
 // 계좌별 가장 최근 잔액
 export function currentHoldings(accounts: Account[], balances: Balance[]): Holding[] {
   const last = new Map<number, Balance>();
+  const principal = new Map<number, { date: string; value: number }>();
   for (const b of balances) {
     const prev = last.get(b.accountId);
     if (!prev || b.date > prev.date) last.set(b.accountId, b);
+    const p = principal.get(b.accountId);
+    if (b.principal !== null && (!p || b.date > p.date)) principal.set(b.accountId, { date: b.date, value: b.principal });
   }
   return accounts.flatMap((a) => {
     const b = last.get(a.id);
-    return b && b.amount !== 0 ? [{ ...a, amount: b.amount, date: b.date }] : [];
+    return b && b.amount !== 0
+      ? [{ ...a, amount: b.amount, date: b.date, principal: principal.get(a.id)?.value ?? null }]
+      : [];
   });
+}
+
+export type Investment = { holding: Holding; principal: number; profit: number; rate: number };
+
+// 원금을 기록한 투자 계좌의 수익금·수익률
+export function investmentReturns(holdings: Holding[]) {
+  const items: Investment[] = holdings.flatMap((h) =>
+    h.principal ? [{ holding: h, principal: h.principal, profit: h.amount - h.principal, rate: (h.amount - h.principal) / h.principal }] : [],
+  );
+  const value = items.reduce((s, i) => s + i.holding.amount, 0);
+  const principal = items.reduce((s, i) => s + i.principal, 0);
+  return { items, value, principal, profit: value - principal, rate: principal ? (value - principal) / principal : 0 };
 }
 
 export type GroupSum = {

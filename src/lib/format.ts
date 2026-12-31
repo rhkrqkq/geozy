@@ -29,6 +29,15 @@ export function groupOf(type: AccountType): AssetGroup {
 
 export const groupColor = (group: AssetGroup) => `var(--group-${group})`;
 
+// 원금을 함께 기록해 수익률을 보는 유형
+export const hasPrincipal = (type: AccountType) => groupOf(type) === "invest";
+
+// 0.1234 → +12.34%
+export function formatRate(ratio: number): string {
+  const pct = ratio * 100;
+  return `${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct).toFixed(2)}%`;
+}
+
 // 부채 유형은 양수로 입력받고 음수로 저장
 export const isDebt = (type: AccountType) => type === "loan";
 
