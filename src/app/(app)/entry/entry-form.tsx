@@ -14,6 +14,7 @@ import {
 } from "@/lib/format";
 import type { AccountType } from "@/db/schema";
 import { saveBalances } from "./actions";
+import { ScreenshotImport } from "./screenshot-import";
 
 export type EntryRow = {
   id: number;
@@ -101,6 +102,17 @@ export function EntryForm({ date, today, rows }: { date: string; today: string; 
     const n = toNumber(text);
     setValues((v) => ({ ...v, [key]: n === null ? "" : toText(n) }));
     setEdited(true);
+  }
+
+  // 스크린샷에서 고른 금액을 입력칸에 채움 (저장은 사용자가 확인 후)
+  function applyScreenshot(amounts: Map<number, number>) {
+    setValues((v) => {
+      const next = { ...v };
+      for (const [id, amount] of amounts) next[amountKey(id)] = toText(Math.abs(amount));
+      return next;
+    });
+    setEdited(true);
+    setMessage({ ok: true, text: `${amounts.size}개 계좌에 채웠어요. 확인 후 저장하세요.` });
   }
 
   function inputProps(key: string) {
@@ -194,6 +206,8 @@ export function EntryForm({ date, today, rows }: { date: string; today: string; 
           </>
         )}
       </p>
+
+      <ScreenshotImport accounts={rows} onApply={applyScreenshot} />
 
       {ASSET_GROUPS.map((g) => {
         const groupRows = rows.filter((r) => (g.types as readonly AccountType[]).includes(r.type));
