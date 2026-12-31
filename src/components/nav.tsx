@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/", label: "대시보드", icon: "M3 3v18h18M7 15l4-4 3 3 5-6" },
   { href: "/entry", label: "잔액 입력", icon: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" },
+  { href: "/report", label: "리포트", icon: "M6 20V10M12 20V4M18 20v-7" },
   { href: "/accounts", label: "계좌", icon: "M3 7h18v12H3zM3 11h18M7 15h3" },
 ] as const;
 
