@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getAccounts, getAllBalances, getRecordedDates } from "@/lib/queries";
-import { today } from "@/lib/format";
+import { hasPrincipal, today } from "@/lib/format";
 import { getUserId } from "@/lib/session";
 import { EntryForm, type EntryRow } from "./entry-form";
 import { PageSkeleton } from "@/components/skeleton";
@@ -34,8 +34,10 @@ async function Entry({ searchParams }: Pick<PageProps<"/entry">, "searchParams">
   const rows: EntryRow[] = accounts
     .map((a) => {
       const own = balances.filter((b) => b.accountId === a.id);
-      const current = own.find((b) => b.date === date)?.amount ?? null;
-      const prev = own.filter((b) => b.date < date).at(-1);
+      const onDate = own.find((b) => b.date === date);
+      const current = onDate?.amount ?? null;
+      const earlier = own.filter((b) => b.date < date);
+      const prev = earlier.at(-1);
       return {
         id: a.id,
         name: a.name,
@@ -43,6 +45,12 @@ async function Entry({ searchParams }: Pick<PageProps<"/entry">, "searchParams">
         archived: a.archived,
         current,
         previous: prev ? { date: prev.date, amount: prev.amount } : null,
+        principal: hasPrincipal(a.type)
+          ? {
+              current: onDate?.principal ?? null,
+              previous: earlier.findLast((b) => b.principal !== null)?.principal ?? null,
+            }
+          : null,
       };
     })
     // 보관된 계좌는 그날 기록이 있을 때만 보여줌
