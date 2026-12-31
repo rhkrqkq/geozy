@@ -35,9 +35,22 @@ turso db shell geozy < dump.sql
    | `AUTH_SECRET` | `openssl rand -hex 32` 결과 (로컬과 다르게) |
    | `SIGNUP_CODE` | (선택) 회원가입 초대 코드. 비우면 누구나 가입 가능 |
 
-   > Preview 배포에도 같은 DB를 쓰면 develop 테스트 데이터가 실제 기록에 섞이므로, Preview에는 환경변수를 넣지 않거나 별도 Turso DB를 쓴다.
+4. **Preview**(PR 미리보기)용 환경변수는 실제 기록과 섞이지 않게 별도 Turso DB로 넣는다.
+   환경변수가 없으면 빌드가 로컬 파일 DB를 열려다 실패한다.
 
-4. `develop` → `main` PR 머지 → 자동 배포
+   ```bash
+   turso db create geozy-preview --group default
+   DATABASE_URL=$(turso db show geozy-preview --url) \
+   DATABASE_AUTH_TOKEN=$(turso db tokens create geozy-preview) pnpm db:migrate
+
+   turso db show geozy-preview --url    | vercel env add DATABASE_URL --environment preview --sensitive
+   turso db tokens create geozy-preview | vercel env add DATABASE_AUTH_TOKEN --environment preview --sensitive
+   openssl rand -hex 32                 | vercel env add AUTH_SECRET --environment preview --sensitive
+   ```
+
+   스키마가 바뀌면 Production과 함께 Preview DB에도 `pnpm db:migrate`를 실행한다.
+
+5. `develop` → `main` PR 머지 → 자동 배포
 
 ## 비밀번호를 잊었을 때
 ```bash

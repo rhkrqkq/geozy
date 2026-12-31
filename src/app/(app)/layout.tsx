@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Nav } from "@/components/nav";
 import { getUsername } from "@/lib/queries";
@@ -7,8 +8,10 @@ import { logout } from "../login/actions";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-24 sm:pb-10">
-      <header className="flex items-center justify-between py-4">
-        <span className="text-lg font-bold">geozy</span>
+      <header className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-bg/90 px-4 py-3 backdrop-blur sm:py-4">
+        <Link href="/" aria-label="geozy 대시보드로 이동" className="text-lg font-bold">
+          geozy
+        </Link>
         <div className="flex items-center gap-3">
           <div className="hidden sm:block">
             <Nav />
@@ -17,7 +20,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <Username />
           </Suspense>
           <form action={logout}>
-            <button className="text-sm text-muted">로그아웃</button>
+            <button className="rounded-lg px-2 py-1.5 text-sm text-muted hover:text-text">로그아웃</button>
           </form>
         </div>
       </header>

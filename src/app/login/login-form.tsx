@@ -19,7 +19,7 @@ export function LoginForm() {
       {state && <p className="text-sm text-up">{state.error}</p>}
       <button
         disabled={pending}
-        className="w-full rounded-xl bg-accent py-3 font-semibold text-white disabled:opacity-50"
+        className="w-full rounded-xl bg-accent py-3 font-semibold text-on-accent disabled:opacity-50"
       >
         {pending ? "확인 중…" : "로그인"}
       </button>

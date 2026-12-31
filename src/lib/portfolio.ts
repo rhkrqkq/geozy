@@ -1,4 +1,5 @@
 import type { Account, AccountType, Balance } from "@/db/schema";
+import { ASSET_GROUPS, type AssetGroup } from "@/lib/format";
 
 export type TrendPoint = { date: string; total: number };
 
@@ -37,8 +38,21 @@ export function currentHoldings(accounts: Account[], balances: Balance[]): Holdi
   });
 }
 
-export function sumByType(holdings: Holding[]): { type: AccountType; amount: number }[] {
-  const sums = new Map<AccountType, number>();
-  for (const h of holdings) sums.set(h.type, (sums.get(h.type) ?? 0) + h.amount);
-  return [...sums].map(([type, amount]) => ({ type, amount }));
+export type GroupSum = {
+  group: AssetGroup;
+  label: string;
+  amount: number;
+  types: { type: AccountType; amount: number }[];
+};
+
+// ASSET_GROUPS 순서대로, 보유 계좌가 있는 그룹만
+export function sumByGroup(holdings: Holding[]): GroupSum[] {
+  return ASSET_GROUPS.flatMap((g) => {
+    const types = g.types.flatMap((type) => {
+      const own = holdings.filter((h) => h.type === type);
+      return own.length ? [{ type, amount: own.reduce((s, h) => s + h.amount, 0) }] : [];
+    });
+    if (types.length === 0) return [];
+    return [{ group: g.key, label: g.label, amount: types.reduce((s, t) => s + t.amount, 0), types }];
+  });
 }

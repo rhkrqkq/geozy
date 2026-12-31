@@ -1,7 +1,18 @@
 import { sql } from "drizzle-orm";
 import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-export const ACCOUNT_TYPES = ["cash", "savings", "invest", "other"] as const;
+// 컬럼에 CHECK 제약이 없어 값만 추가하면 됨. 기존 값(cash/savings/invest/other)은 바꾸지 말 것
+export const ACCOUNT_TYPES = [
+  "cash",
+  "parking",
+  "savings",
+  "invest",
+  "fund",
+  "crypto",
+  "deposit",
+  "other",
+  "loan",
+] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
 export const users = sqliteTable("users", {
