@@ -19,6 +19,7 @@ export const users = sqliteTable("users", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   username: text("username").notNull().unique(), // 소문자로 저장
   passwordHash: text("password_hash").notNull(),
+  goalAmount: integer("goal_amount"), // 목표 순자산(원). 없으면 null
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
