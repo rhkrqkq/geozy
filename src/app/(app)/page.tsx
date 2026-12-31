@@ -2,11 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { GoalCard } from "@/components/goal-card";
+import { InvestmentSummary } from "@/components/investment-summary";
 import { PortfolioChart } from "@/components/portfolio-chart";
 import { CHART_VIEW_COOKIE, parseChartView } from "@/lib/chart-view";
-import { ACCOUNT_TYPE_LABEL, formatKRW, formatSigned, groupColor, groupOf, today } from "@/lib/format";
+import { ACCOUNT_TYPE_LABEL, formatKRW, formatRate, formatSigned, groupColor, groupOf, today } from "@/lib/format";
 import { buildTrend, currentHoldings, sumByGroup } from "@/lib/portfolio";
-import { getAccounts, getAllBalances } from "@/lib/queries";
+import { forecastGoal } from "@/lib/goal";
+import { getAccounts, getAllBalances, getGoal } from "@/lib/queries";
 import { getUserId } from "@/lib/session";
 import { PageSkeleton } from "@/components/skeleton";
 
@@ -21,9 +24,10 @@ export default function DashboardPage() {
 async function Dashboard() {
   await connection();
   const userId = await getUserId();
-  const [accounts, balances, cookieStore] = await Promise.all([
+  const [accounts, balances, goal, cookieStore] = await Promise.all([
     getAccounts(userId, { includeArchived: true }),
     getAllBalances(userId),
+    getGoal(userId),
     cookies(),
   ]);
 
@@ -105,6 +109,8 @@ async function Dashboard() {
         )}
       </section>
 
+      <GoalCard goal={goal} current={latest.total} forecast={goal ? forecastGoal(trend, goal) : null} />
+
       <PortfolioChart
         initialView={parseChartView(cookieStore.get(CHART_VIEW_COOKIE)?.value)}
         points={trend}
@@ -156,6 +162,8 @@ async function Dashboard() {
         </ul>
       </section>
 
+      <InvestmentSummary holdings={holdings} />
+
       <section className="rounded-2xl bg-surface p-4">
         <div className="mb-1 flex items-baseline justify-between">
           <h2 className="font-semibold">계좌별 잔액</h2>
@@ -176,7 +184,14 @@ async function Dashboard() {
                     {h.date !== latest.date && ` · ${h.date} 기록`}
                   </p>
                 </div>
-                <span className="tabular text-sm font-medium">{formatKRW(h.amount)}</span>
+                <div className="text-right">
+                  <p className="tabular text-sm font-medium">{formatKRW(h.amount)}</p>
+                  {h.principal ? (
+                    <p className={`tabular text-xs ${h.amount >= h.principal ? "text-up" : "text-down"}`}>
+                      {formatRate((h.amount - h.principal) / h.principal)}
+                    </p>
+                  ) : null}
+                </div>
               </li>
             ))}
         </ul>

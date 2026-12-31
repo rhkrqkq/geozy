@@ -19,6 +19,7 @@ export const users = sqliteTable("users", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   username: text("username").notNull().unique(), // 소문자로 저장
   passwordHash: text("password_hash").notNull(),
+  goalAmount: integer("goal_amount"), // 목표 순자산(원). 없으면 null
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
@@ -44,6 +45,8 @@ export const balances = sqliteTable(
       .references(() => accounts.id, { onDelete: "cascade" }),
     date: text("date").notNull(), // YYYY-MM-DD
     amount: integer("amount").notNull(),
+    // 투자 계좌의 누적 투자 원금. 수익률 계산용이며 입력하지 않으면 null
+    principal: integer("principal"),
   },
   (t) => [uniqueIndex("balances_account_date").on(t.accountId, t.date)],
 );

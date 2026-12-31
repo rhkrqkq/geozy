@@ -1,0 +1,1 @@
+ALTER TABLE `balances` ADD `principal` integer;
