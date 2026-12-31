@@ -15,6 +15,13 @@
       "when": 1798545576116,
       "tag": "0001_useful_prowler",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798706968280,
+      "tag": "0002_balance_principal",
+      "breakpoints": true
     }
   ]
 }
