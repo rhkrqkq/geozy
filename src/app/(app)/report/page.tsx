@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { MonthlyChart } from "@/components/monthly-chart";
 import { PageSkeleton } from "@/components/skeleton";
 import { ACCOUNT_TYPE_LABEL, formatKRW, formatRate, formatSigned, groupColor, groupOf } from "@/lib/format";
 import { getAccounts, getAllBalances } from "@/lib/queries";
@@ -54,6 +55,13 @@ async function Report({ searchParams }: Pick<PageProps<"/report">, "searchParams
         <MonthLink month={months[i + 1]} label="다음 달" symbol="›" />
       </div>
       <Summary report={report} />
+      <MonthlyChart
+        selected={month}
+        points={months.slice(-12).map((m) => {
+          const r = buildMonthReport(accounts, balances, m)!;
+          return { month: m, change: r.change, investProfit: r.investProfit };
+        })}
+      />
       <Breakdown report={report} />
       <Groups report={report} />
       <Accounts report={report} />
