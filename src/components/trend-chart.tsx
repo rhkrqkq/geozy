@@ -21,6 +21,23 @@ function cutoff(lastDate: string, months: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+// 값이 하나뿐이거나 변화가 거의 없으면 축 눈금이 모두 같은 값(예: 1,300만)으로 찍히므로
+// 범위를 벌리고 1·2·5 단위의 고른 눈금을 직접 계산
+function niceTicks(points: TrendPoint[]): number[] {
+  const totals = points.map((p) => p.total);
+  let min = Math.min(...totals);
+  let max = Math.max(...totals);
+  const pad = Math.max((max - min) * 0.1, Math.abs(max) * 0.02, 10_000);
+  min -= pad;
+  max += pad;
+  const raw = (max - min) / 3;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw)!;
+  const ticks: number[] = [];
+  for (let v = Math.floor(min / step) * step; v <= Math.ceil(max / step) * step + step / 2; v += step) ticks.push(v);
+  return ticks;
+}
+
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;
 
 export function TrendChart({ points }: { points: TrendPoint[] }) {
@@ -33,20 +50,25 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
     return points.filter((p) => p.date >= from);
   }, [points, range]);
 
+  const ticks = useMemo(() => (data.length ? niceTicks(data) : [0, 1]), [data]);
   const change = data.length > 1 ? data.at(-1)!.total - data[0].total : 0;
-  const rate = data.length > 1 && data[0].total !== 0 ? (change / data[0].total) * 100 : 0;
+  // 시작값이 음수(부채가 더 큼)여도 증감 방향과 부호가 같도록 절댓값으로 나눔
+  const rate = data.length > 1 && data[0].total !== 0 ? (change / Math.abs(data[0].total)) * 100 : 0;
 
   return (
-    <section className="rounded-2xl bg-surface p-4">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-semibold">총자산 추이</h2>
-        {data.length > 1 && (
-          <p className={`tabular text-sm ${change > 0 ? "text-up" : change < 0 ? "text-down" : "text-muted"}`}>
+    <div>
+      <p
+        className={`tabular mb-3 min-h-5 text-sm ${change > 0 ? "text-up" : change < 0 ? "text-down" : "text-muted"}`}
+      >
+        {data.length > 1 ? (
+          <>
             기간 {formatSigned(change)} ({rate > 0 ? "+" : ""}
             {rate.toFixed(1)}%)
-          </p>
+          </>
+        ) : (
+          data.length === 1 && "기록이 하루 더 쌓이면 추이 선이 그려져요."
         )}
-      </div>
+      </p>
 
       <div className="mb-3 flex gap-1" role="group" aria-label="기간">
         {RANGES.map((r) => (
@@ -55,7 +77,7 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
             onClick={() => setRange(r.key)}
             aria-pressed={range === r.key}
             className={`flex-1 rounded-lg py-1.5 text-xs font-medium ${
-              range === r.key ? "bg-accent text-white" : "bg-bg text-muted"
+              range === r.key ? "bg-accent text-on-accent" : "bg-bg text-muted"
             }`}
           >
             {r.label}
@@ -83,8 +105,9 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
                 tick={{ fill: "var(--muted)", fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
-                width={48}
-                domain={["auto", "auto"]}
+                width={56}
+                ticks={ticks}
+                domain={[ticks[0], ticks.at(-1)!]}
               />
               <Tooltip
                 cursor={{ stroke: "var(--muted)", strokeDasharray: "3 3" }}
@@ -112,6 +135,6 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
           </ResponsiveContainer>
         </div>
       )}
-    </section>
+    </div>
   );
 }
