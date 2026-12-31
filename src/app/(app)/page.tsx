@@ -4,12 +4,14 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { GoalCard } from "@/components/goal-card";
 import { InvestmentSummary } from "@/components/investment-summary";
+import { MonthSummary } from "@/components/month-summary";
 import { PortfolioChart } from "@/components/portfolio-chart";
 import { CHART_VIEW_COOKIE, parseChartView } from "@/lib/chart-view";
 import { ACCOUNT_TYPE_LABEL, formatKRW, formatRate, formatSigned, groupColor, groupOf, today } from "@/lib/format";
 import { buildTrend, currentHoldings, sumByGroup } from "@/lib/portfolio";
 import { forecastGoal } from "@/lib/goal";
 import { getAccounts, getAllBalances, getGoal } from "@/lib/queries";
+import { buildMonthReport } from "@/lib/report";
 import { getUserId } from "@/lib/session";
 import { PageSkeleton } from "@/components/skeleton";
 
@@ -110,6 +112,8 @@ async function Dashboard() {
       </section>
 
       <GoalCard goal={goal} current={latest.total} forecast={goal ? forecastGoal(trend, goal) : null} />
+
+      <MonthSummary report={buildMonthReport(accounts, balances, latest.date.slice(0, 7))!} />
 
       <PortfolioChart
         initialView={parseChartView(cookieStore.get(CHART_VIEW_COOKIE)?.value)}
