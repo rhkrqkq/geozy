@@ -23,5 +23,9 @@
     <h1>서버에 연결할 수 없어요</h1>
     <p>인터넷 연결을 확인한 뒤 다시 시도해 주세요.</p>
     <a href="https://geozy-nine.vercel.app">다시 시도</a>
+    <script>
+      // 로딩 화면이 오프라인 안내를 가리지 않게
+      window.Capacitor?.Plugins?.SplashScreen?.hide();
+    </script>
   </body>
 </html>
