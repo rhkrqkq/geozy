@@ -7,8 +7,8 @@ import { logout } from "../login/actions";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-24 sm:pb-10">
-      <header className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-bg/90 px-4 py-3 backdrop-blur sm:py-4">
+    <div className="mx-auto max-w-3xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-10">
+      <header className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-bg/90 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 backdrop-blur sm:py-4">
         <Link href="/" aria-label="geozy 대시보드로 이동" className="text-lg font-bold">
           geozy
         </Link>
