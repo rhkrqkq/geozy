@@ -35,3 +35,11 @@ pnpm ios:open    # Xcode 열기
 - 웹 화면·기능: 평소처럼 웹을 고쳐 배포 → 앱은 다시 열기만 하면 된다
 - `capacitor.config.ts`, `ios-www/`, 아이콘, 권한 문구(`ios/App/App/Info.plist`): `pnpm ios:sync` 후 Xcode에서 다시 실행
 - 운영 주소가 바뀌면 `capacitor.config.ts`의 `server.url`과 `ios-www/*.html`의 주소를 함께 바꾼다
+
+## 배포 전에 앱에서 확인하기
+```bash
+pnpm dev
+CAP_SERVER_URL=http://localhost:3000 pnpm ios:sync   # 앱이 로컬 서버를 띄움
+# Xcode에서 시뮬레이터로 실행해 확인
+pnpm ios:sync                                        # 끝나면 반드시 운영 주소로 되돌리기
+```
