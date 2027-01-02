@@ -8,6 +8,10 @@ export async function getUsername(userId: number): Promise<string | null> {
   return user?.username ?? null;
 }
 
+export async function getProfile(userId: number) {
+  return db.query.users.findFirst({ where: eq(users.id, userId), columns: { username: true, createdAt: true } });
+}
+
 export async function getGoal(userId: number): Promise<number | null> {
   const user = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { goalAmount: true } });
   return user?.goalAmount ?? null;

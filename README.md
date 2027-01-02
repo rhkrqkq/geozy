@@ -25,3 +25,4 @@ pnpm dev                     # http://localhost:3000
 ## 문서
 - 개발 규약(브랜치·커밋·이슈): [docs/CONVENTION.md](docs/CONVENTION.md)
 - Vercel 배포 · 휴대폰 홈 화면 추가: [docs/DEPLOY.md](docs/DEPLOY.md)
+- iOS 앱 설치: [docs/IOS.md](docs/IOS.md)
