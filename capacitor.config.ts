@@ -13,9 +13,12 @@ const config: CapacitorConfig = {
     cleartext: serverUrl.startsWith("http:"),
     errorPath: "offline.html",
   },
+  plugins: {
+    // 웹이 그려지면 NativeSplash가 숨긴다. 숨기지 못해도 이 시간 뒤엔 자동으로 사라짐
+    SplashScreen: { launchShowDuration: 8000, launchAutoHide: true, launchFadeOutDuration: 200 },
+  },
   ios: {
     contentInset: "never", // safe-area는 웹이 env(safe-area-inset-*)로 처리
-    backgroundColor: "#f6f7f9",
     appendUserAgent: "geozy-ios",
   },
 };
