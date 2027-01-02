@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { NativeSplash } from "@/components/native-splash";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -21,7 +22,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   // WebKit(iOS 앱)이 <html>에 --device-posture 등 style을 주입해 생기는 hydration 경고 무시
   return (
     <html lang="ko" className="h-full antialiased" suppressHydrationWarning>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <NativeSplash />
+        {children}
+      </body>
     </html>
   );
 }
