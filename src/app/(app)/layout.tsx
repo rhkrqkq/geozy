@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { Nav } from "@/components/nav";
 import { getUsername } from "@/lib/queries";
 import { getUserId } from "@/lib/session";
-import { logout } from "../login/actions";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -19,9 +18,6 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <Suspense>
             <Username />
           </Suspense>
-          <form action={logout}>
-            <button className="rounded-lg px-2 py-1.5 text-sm text-muted hover:text-text">로그아웃</button>
-          </form>
         </div>
       </header>
       <main>{children}</main>
