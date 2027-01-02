@@ -19,7 +19,6 @@ const config: CapacitorConfig = {
   },
   ios: {
     contentInset: "never", // safe-area는 웹이 env(safe-area-inset-*)로 처리
-    backgroundColor: "#f6f7f9",
     appendUserAgent: "geozy-ios",
   },
 };
